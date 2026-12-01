@@ -1,9 +1,9 @@
 import { cropRect, sanitizeText } from './model.mjs';
 
-export type CardStyle = 'pastel' | 'elegante' | 'divertido';
+export type CardStyle = 'pastel' | 'elegante' | 'divertido' | 'navidad';
 export interface CarnetData {
   name: string; kind: string; age: string; birthday: string; personality: string;
-  food: string; superpower: string; human: string; style: CardStyle;
+  food: string; superpower: string; human: string; greeting: string; style: CardStyle;
   zoom: number; panX: number; panY: number; isSample: boolean;
 }
 
@@ -11,6 +11,7 @@ const palettes = {
   pastel: { ink: '#59443a', accent: '#a75d64', paper: '#fffaf5', tint: '#f5e1e1', secondary: '#fff0e8' },
   elegante: { ink: '#435b4c', accent: '#596c5c', paper: '#fffdf8', tint: '#e9eee5', secondary: '#f4f1e8' },
   divertido: { ink: '#59443a', accent: '#8f4e3b', paper: '#fffaf2', tint: '#f7d8cb', secondary: '#faedc8' },
+  navidad: { ink: '#244438', accent: '#a63e36', paper: '#fffaf0', tint: '#e9eee5', secondary: '#f7e8d0' },
 };
 
 export function drawCarnet(
@@ -28,6 +29,7 @@ export function drawCarnet(
   ctx.clearRect(0, 0, 1080, h);
   if (data.style === 'pastel') drawPastel(ctx, data, image, h, p);
   else if (data.style === 'elegante') drawElegant(ctx, data, image, h, p);
+  else if (data.style === 'navidad') drawChristmas(ctx, data, image, h, p);
   else drawPlayful(ctx, data, image, h, p);
   ctx.restore();
 }
@@ -76,6 +78,44 @@ function drawPlayful(ctx: CanvasRenderingContext2D, d: CarnetData, image: Canvas
   text(ctx, 'Nivel de ternura: fuera de escala', 720, 590, 18, p.ink, 600, 'center', 4);
   drawDetails(ctx, d, 540, 760, h, p, 'two');
   signature(ctx, 540, h - 115, p.ink);
+}
+
+function drawChristmas(ctx: CanvasRenderingContext2D, d: CarnetData, image: CanvasImageSource | null, h: number, p: typeof palettes.navidad) {
+  ctx.fillStyle = '#e7eee4'; ctx.fillRect(0, 0, 1080, h);
+  roundRect(ctx, 42, 42, 996, h - 84, 36, p.paper);
+  roundRect(ctx, 60, 60, 960, h - 120, 26, 'transparent', '#b94f45', 3);
+  title(ctx, 'UNA POSTAL PARA COMPARTIR', 540, 133, 20, p.accent, 750, 'center', 4);
+  drawEvergreen(ctx, 125, 147, 1, p.ink); drawEvergreen(ctx, 955, 147, -1, p.ink);
+  const photoHeight = Math.min(470, h * .36);
+  const photoY = 195;
+  photo(ctx, image, 275, photoY, 530, photoHeight, 'round', d, p.tint);
+  drawSnow(ctx, h);
+  const nameY = photoY + photoHeight + 78;
+  drawName(ctx, d.name, 540, nameY, 66, p.ink, 780);
+  text(ctx, '¡FELICES FIESTAS!', 540, nameY + 68, 28, p.accent, 850, 'center', 5);
+  const greeting = sanitizeText(d.greeting || 'Que estas fiestas estén llenas de cariño y buenos momentos.', 60);
+  text(ctx, greeting, 540, nameY + 126, 23, p.ink, 550, 'center', 14);
+  if (d.human) text(ctx, `Con cariño, ${sanitizeText(d.human, 28)}`, 540, nameY + 181, 21, p.accent, 650, 'center', 8);
+  drawHeart(ctx, 540, h - 151, 22, p.accent, .85);
+  signature(ctx, 540, h - 110, p.ink);
+}
+
+function drawEvergreen(ctx: CanvasRenderingContext2D, x: number, y: number, direction: number, color: string) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(direction, 1); ctx.strokeStyle = color; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 56); ctx.stroke();
+  for (let i = 0; i < 4; i++) {
+    const branchY = 8 + i * 12;
+    ctx.beginPath(); ctx.moveTo(0, branchY + 7); ctx.lineTo(-18, branchY - 5); ctx.moveTo(0, branchY + 7); ctx.lineTo(18, branchY - 5); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawSnow(ctx: CanvasRenderingContext2D, h: number) {
+  ctx.save(); ctx.fillStyle = '#d5e0d4';
+  for (const [x, y, radius] of [[145, 245, 5], [920, 260, 4], [150, 490, 4], [930, 520, 6], [198, h - 235, 4], [885, h - 235, 4]]) {
+    ctx.beginPath(); ctx.arc(x, y, radius, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
 }
 
 function photo(ctx: CanvasRenderingContext2D, image: CanvasImageSource | null, x: number, y: number, w: number, h: number, shape: 'circle' | 'rect' | 'round', d: CarnetData, fill: string) {

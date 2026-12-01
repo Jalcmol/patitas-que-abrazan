@@ -15,6 +15,7 @@ const shareButton = document.querySelector<HTMLButtonElement>('#share')!;
 const customSelect = document.querySelector<HTMLSelectElement>('#personality')!;
 const customWrap = document.querySelector<HTMLElement>('#custom-wrap')!;
 const customInput = document.querySelector<HTMLInputElement>('#custom-personality')!;
+const holidayWrap = document.querySelector<HTMLElement>('#holiday-wrap')!;
 let photo: CanvasImageSource | null = null;
 let isSample = false;
 let frame = 0;
@@ -30,7 +31,7 @@ function data(): CarnetData {
   return {
     name: value('name'), kind: value('kind'), age: value('age'), birthday: shownBirthday,
     personality: value('personality') === 'custom' ? customInput.value : value('personality'),
-    food: value('food'), superpower: value('superpower'), human: value('human'),
+    food: value('food'), superpower: value('superpower'), human: value('human'), greeting: value('greeting'),
     style: picked as CarnetData['style'], zoom: Number(zoom.value), panX: Number(value('panX')),
     panY: Number(value('panY')), isSample,
   };
@@ -42,6 +43,10 @@ function updateButtons() {
   shareButton.disabled = !ready;
   if (photo && value('name').trim() && !customReady) status.textContent = 'Escribe la personalidad para continuar.';
   else if (status.textContent === 'Escribe la personalidad para continuar.') status.textContent = '';
+}
+function filename() {
+  const base = makeFilename(value('name'));
+  return data().style === 'navidad' ? base.replace(/^carnet-/, 'postal-') : base;
 }
 function draw() {
   cancelAnimationFrame(frame);
@@ -98,7 +103,9 @@ document.querySelector<HTMLButtonElement>('#sample-button')?.addEventListener('c
   catch { showError('No se pudo cargar la foto de muestra. Prueba a subir una fotografía.'); }
 });
 customSelect.addEventListener('change', () => { const show = customSelect.value === 'custom'; customWrap.hidden = !show; customInput.required = show; draw(); });
-form.addEventListener('input', draw); form.addEventListener('change', draw); formatSelect.addEventListener('change', draw);
+form.addEventListener('input', draw);
+form.addEventListener('change', () => { holidayWrap.hidden = value('style') !== 'navidad'; draw(); });
+formatSelect.addEventListener('change', draw);
 zoom.addEventListener('input', () => { zoomValue.textContent = `${Number(zoom.value).toFixed(1).replace(/\.0$/, '')}×`; draw(); });
 
 function exportPng(): Promise<Blob> {
@@ -112,7 +119,7 @@ function exportPng(): Promise<Blob> {
 }
 async function download() {
   const blob = await exportPng(); const url = URL.createObjectURL(blob); const link = document.createElement('a');
-  link.href = url; link.download = makeFilename(value('name')); link.click();
+  link.href = url; link.download = filename(); link.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   status.textContent = 'Se solicitó la descarga. Comprueba las descargas del navegador.';
 }
@@ -120,9 +127,10 @@ downloadButton.addEventListener('click', () => { if (!value('name').trim()) { fo
 shareButton.addEventListener('click', async () => {
   if (!value('name').trim()) { form.reportValidity(); return; }
   try {
-    const blob = await exportPng(); const file = new File([blob], makeFilename(value('name')), { type: 'image/png' });
+    const blob = await exportPng(); const file = new File([blob], filename(), { type: 'image/png' });
     if (navigator.share && navigator.canShare?.({ files: [file] })) {
-      await navigator.share({ files: [file], title: `Carnet de ${value('name')}` });
+      const isChristmas = data().style === 'navidad';
+      await navigator.share({ files: [file], title: isChristmas ? `Postal navideña de ${value('name')}` : `Carnet de ${value('name')}` });
       status.textContent = 'Se abrió el menú para compartir. La publicación depende de la aplicación que elijas.';
     } else await download();
   } catch (reason) {
@@ -132,6 +140,6 @@ shareButton.addEventListener('click', async () => {
 });
 document.querySelector<HTMLButtonElement>('#reset')?.addEventListener('click', () => {
   form.reset(); formatSelect.value = 'portrait'; zoom.value = '1'; zoomValue.textContent = '1×';
-  customWrap.hidden = true; customInput.required = false; replacePhoto(null); status.textContent = 'El editor está listo para empezar de nuevo.';
+  customWrap.hidden = true; customInput.required = false; holidayWrap.hidden = true; replacePhoto(null); status.textContent = 'El editor está listo para empezar de nuevo.';
 });
 draw();
