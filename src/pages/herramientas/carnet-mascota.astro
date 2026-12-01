@@ -17,7 +17,7 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
   <h2>3. Elige un estilo</h2><fieldset class="styles"><legend class="sr-only">Diseño del carnet</legend>
     <label><input type="radio" name="style" value="pastel" checked /><i class="swatch pastel"></i><b>Dulce pastel</b></label><label><input type="radio" name="style" value="elegante" /><i class="swatch elegant"></i><b>Elegante</b></label><label><input type="radio" name="style" value="divertido" /><i class="swatch fun"></i><b>Divertido</b></label><label><input type="radio" name="style" value="navidad" /><i class="swatch christmas"></i><b>Postal navideña</b></label>
   </fieldset>
-  <label class="holiday-message" id="holiday-wrap" hidden>Mensaje para la postal<input name="greeting" maxlength="60" placeholder="Que estas fiestas estén llenas de cariño…" autocomplete="off" /><small>Opcional. Si lo dejas vacío, usaremos un saludo festivo.</small></label>
+  <label class="holiday-message" id="holiday-wrap" hidden>Mensaje para la postal<input name="greeting" maxlength="60" placeholder="Que estas fiestas estén llenas de cariño…" autocomplete="off" /><small>La nieve cae y las luces parpadean en el GIF animado. El mensaje es opcional.</small></label>
   <h2>4. Ajusta el encuadre</h2><label class="range">Zoom<input id="zoom" type="range" min="1" max="2.5" step=".01" value="1" /><span id="zoom-value">1×</span></label><label class="range">Horizontal<input name="panX" type="range" min="-100" max="100" value="0" /></label><label class="range">Vertical<input name="panY" type="range" min="-100" max="100" value="0" /></label>
   <p class="privacy-note">La fotografía y los datos permanecen en la memoria del navegador; no se suben ni se guardan automáticamente.</p>
 </form>

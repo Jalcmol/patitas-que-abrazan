@@ -1,5 +1,6 @@
 import { drawCarnet, type CarnetData } from './renderer';
 import { formatDimensions, makeFilename, validatePhotoMeta } from './model.mjs';
+import { encodeGif } from './gif.mjs';
 
 const form = document.querySelector<HTMLFormElement>('#carnet-form')!;
 const canvas = document.querySelector<HTMLCanvasElement>('#carnet')!;
@@ -16,9 +17,13 @@ const customSelect = document.querySelector<HTMLSelectElement>('#personality')!;
 const customWrap = document.querySelector<HTMLElement>('#custom-wrap')!;
 const customInput = document.querySelector<HTMLInputElement>('#custom-personality')!;
 const holidayWrap = document.querySelector<HTMLElement>('#holiday-wrap')!;
+const caption = document.querySelector<HTMLElement>('.caption')!;
 let photo: CanvasImageSource | null = null;
 let isSample = false;
 let frame = 0;
+let animationFrameNumber = 0;
+let lastAnimationAt = 0;
+const GIF_FRAME_COUNT = 24;
 
 function value(name: string) {
   return (form.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement | RadioNodeList | null)?.value ?? '';
@@ -46,20 +51,37 @@ function updateButtons() {
 }
 function filename() {
   const base = makeFilename(value('name'));
-  return data().style === 'navidad' ? base.replace(/^carnet-/, 'postal-') : base;
+  return data().style === 'navidad' ? base.replace(/^carnet-/, 'postal-').replace(/\.png$/, '.gif') : base;
 }
 function draw() {
   cancelAnimationFrame(frame);
-  frame = requestAnimationFrame(() => {
+  frame = requestAnimationFrame((time) => {
     if (!context) return;
     const size = formatDimensions(formatSelect.value);
     const width = 540; const height = Math.round(width * size.height / size.width);
     if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
     const current = data();
-    canvas.setAttribute('aria-label', `Carnet decorativo para ${current.name || 'tu mascota'}, estilo ${current.style}${current.isSample ? ', con foto ficticia de muestra' : ''}`);
-    drawCarnet(context, current, photo, width, height);
+    const isChristmas = current.style === 'navidad';
+    canvas.setAttribute('aria-label', `${isChristmas ? 'Postal navideña animada' : 'Carnet decorativo'} para ${current.name || 'tu mascota'}${current.isSample ? ', con foto ficticia de muestra' : ''}`);
+    drawCarnet(context, current, photo, width, height, animationFrameNumber);
+    downloadButton.textContent = isChristmas ? 'Descargar GIF' : 'Descargar PNG';
+    shareButton.textContent = isChristmas ? 'Compartir GIF' : 'Compartir';
+    caption.textContent = isChristmas ? 'Postal GIF · nieve y luces en movimiento · 400 px' : 'PNG de alta resolución · 1080 px de ancho';
+    if (isChristmas && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (time - lastAnimationAt >= 80) { animationFrameNumber = (animationFrameNumber + 1) % GIF_FRAME_COUNT; lastAnimationAt = time; }
+      frame = requestAnimationFrame(drawPreviewFrame);
+    }
   });
   updateButtons();
+}
+function drawPreviewFrame(time: number) {
+  if (!context) return;
+  const size = formatDimensions(formatSelect.value); const width = 540; const height = Math.round(width * size.height / size.width);
+  const current = data();
+  if (current.style !== 'navidad' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  drawCarnet(context, current, photo, width, height, animationFrameNumber);
+  if (time - lastAnimationAt >= 80) { animationFrameNumber = (animationFrameNumber + 1) % GIF_FRAME_COUNT; lastAnimationAt = time; }
+  frame = requestAnimationFrame(drawPreviewFrame);
 }
 function replacePhoto(next: CanvasImageSource | null, sample = false) {
   photo = next; isSample = sample; error.hidden = true; fileInput.value = '';
@@ -117,25 +139,40 @@ function exportPng(): Promise<Blob> {
     output.toBlob((blob) => blob ? resolve(blob) : reject(new Error('El navegador no pudo generar el PNG.')), 'image/png');
   });
 }
+function exportGif(): Blob {
+  const size = formatDimensions(formatSelect.value); const width = 400; const height = Math.round(width * size.height / size.width);
+  const output = document.createElement('canvas'); output.width = width; output.height = height;
+  const ctx = output.getContext('2d'); if (!ctx) throw new Error('No se pudo preparar la postal animada.');
+  const current = data(); const frames: Uint8ClampedArray[] = [];
+  for (let i = 0; i < GIF_FRAME_COUNT; i++) {
+    drawCarnet(ctx, current, photo, width, height, i);
+    frames.push(ctx.getImageData(0, 0, width, height).data.slice());
+  }
+  const bytes = encodeGif(width, height, frames, 8);
+  return new Blob([bytes.buffer as ArrayBuffer], { type: 'image/gif' });
+}
+function exportFile(): Promise<Blob> {
+  return data().style === 'navidad' ? Promise.resolve(exportGif()) : exportPng();
+}
 async function download() {
-  const blob = await exportPng(); const url = URL.createObjectURL(blob); const link = document.createElement('a');
+  const blob = await exportFile(); const url = URL.createObjectURL(blob); const link = document.createElement('a');
   link.href = url; link.download = filename(); link.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-  status.textContent = 'Se solicitó la descarga. Comprueba las descargas del navegador.';
+  status.textContent = data().style === 'navidad' ? 'GIF animado listo. Comprueba las descargas del navegador.' : 'Se solicitó la descarga. Comprueba las descargas del navegador.';
 }
-downloadButton.addEventListener('click', () => { if (!value('name').trim()) { form.reportValidity(); return; } void download().catch(() => { status.textContent = 'No se pudo preparar el PNG. Prueba otra vez o usa otro navegador.'; }); });
+downloadButton.addEventListener('click', () => { if (!value('name').trim()) { form.reportValidity(); return; } void download().catch(() => { status.textContent = `No se pudo preparar el ${data().style === 'navidad' ? 'GIF' : 'PNG'}. Prueba otra vez o usa otro navegador.`; }); });
 shareButton.addEventListener('click', async () => {
   if (!value('name').trim()) { form.reportValidity(); return; }
   try {
-    const blob = await exportPng(); const file = new File([blob], filename(), { type: 'image/png' });
+    const isChristmas = data().style === 'navidad';
+    const blob = await exportFile(); const file = new File([blob], filename(), { type: isChristmas ? 'image/gif' : 'image/png' });
     if (navigator.share && navigator.canShare?.({ files: [file] })) {
-      const isChristmas = data().style === 'navidad';
       await navigator.share({ files: [file], title: isChristmas ? `Postal navideña de ${value('name')}` : `Carnet de ${value('name')}` });
       status.textContent = 'Se abrió el menú para compartir. La publicación depende de la aplicación que elijas.';
     } else await download();
   } catch (reason) {
-    if (reason instanceof DOMException && reason.name === 'AbortError') status.textContent = 'Compartir se canceló. Puedes descargar el PNG y enviarlo manualmente.';
-    else status.textContent = 'No se pudo compartir desde este navegador. Descarga el PNG y compártelo manualmente.';
+    if (reason instanceof DOMException && reason.name === 'AbortError') status.textContent = `Compartir se canceló. Puedes descargar el ${data().style === 'navidad' ? 'GIF' : 'PNG'} y enviarlo manualmente.`;
+    else status.textContent = `No se pudo compartir desde este navegador. Descarga el ${data().style === 'navidad' ? 'GIF' : 'PNG'} y compártelo manualmente.`;
   }
 });
 document.querySelector<HTMLButtonElement>('#reset')?.addEventListener('click', () => {

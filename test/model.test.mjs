@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CARD_FORMATS, MAX_IMAGE_BYTES, cropRect, formatDimensions, makeFilename, sanitizeText, validatePhotoMeta } from '../src/lib/carnet/model.mjs';
+import { encodeGif } from '../src/lib/carnet/gif.mjs';
 
 test('accepts supported browser image types and an extension fallback', () => {
   for (const type of ['image/jpeg', 'image/png', 'image/webp']) {
@@ -32,4 +33,22 @@ test('calculates a centered, proportional crop and rejects invalid dimensions', 
   const rect = cropRect(1000, 500, 300, 300, 1);
   assert.deepEqual(rect, { x: -150, y: 0, width: 600, height: 300 });
   assert.equal(cropRect(0, 50, 20, 20), null);
+});
+
+test('encodes a looping GIF with multiple frames and rejects malformed frames', () => {
+  const width = 64, height = 80;
+  const makeFrame = (phase) => {
+    const rgba = new Uint8ClampedArray(width * height * 4);
+    for (let i = 0; i < width * height; i++) {
+      rgba[i * 4] = (i * 97 + phase) % 256; rgba[i * 4 + 1] = (i * 17) % 256;
+      rgba[i * 4 + 2] = (i * 53) % 256; rgba[i * 4 + 3] = 255;
+    }
+    return rgba;
+  };
+  const first = makeFrame(0); const second = makeFrame(20);
+  const gif = encodeGif(width, height, [first, second]);
+  assert.equal(new TextDecoder().decode(gif.slice(0, 6)), 'GIF89a');
+  assert.equal(gif[gif.length - 1], 0x3b);
+  assert.equal((new TextDecoder().decode(gif)).split('NETSCAPE2.0').length - 1, 1);
+  assert.throws(() => encodeGif(width, height, [first, new Uint8Array(4)]), /mismo tamaño/);
 });
