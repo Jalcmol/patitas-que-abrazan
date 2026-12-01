@@ -1,0 +1,18 @@
+---
+import { site } from '../config/site';
+const currentPath = Astro.url.pathname;
+---
+<header class="site-header"><div class="container header-inner">
+  <a class="brand" href="/" aria-label={`${site.name}, inicio`}><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><ellipse cx="24" cy="31" rx="12" ry="10"/><ellipse cx="10" cy="17" rx="5" ry="7" transform="rotate(-22 10 17)"/><ellipse cx="21" cy="11" rx="5" ry="7"/><ellipse cx="32" cy="12" rx="5" ry="7" transform="rotate(12 32 12)"/><ellipse cx="40" cy="21" rx="5" ry="7" transform="rotate(24 40 21)"/></svg></span><span class="brand-name">Patitas <small>que Abrazan</small></span></a>
+  <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Abrir menú"><span></span><span></span><span></span></button>
+  <nav class="main-nav" id="main-nav" aria-label="Navegación principal">{site.nav.map((item) => <a href={item.href} aria-current={currentPath === item.href ? 'page' : undefined}>{item.label}</a>)}<a class="button button--small nav-cta" href="/herramientas/carnet-mascota/">Crear carnet gratis</a></nav>
+</div></header>
+<style>
+.site-header{position:relative;z-index:5;border-bottom:1px solid rgb(89 68 58 / 8%);background:rgb(255 248 240 / 94%)}.header-inner{display:flex;min-height:5.25rem;align-items:center;justify-content:space-between;gap:1rem}.brand{display:inline-flex;min-width:max-content;align-items:center;gap:.6rem;color:var(--brown);text-decoration:none}.brand-mark{width:2rem;color:var(--terracotta)}.brand-mark svg{width:100%;fill:currentColor}.brand-name{font-family:var(--font-display);font-size:1.05rem;font-weight:700;line-height:1.1}.brand-name small{display:block;color:var(--brown-soft);font-size:.84rem;font-weight:400}.main-nav{display:flex;align-items:center;gap:clamp(.75rem,2vw,1.7rem)}.main-nav>a:not(.button){color:var(--brown);font-size:.9rem;font-weight:650;text-decoration:none}.main-nav>a[aria-current=page]{color:var(--terracotta)}.menu-toggle{display:none;width:2.9rem;height:2.9rem;padding:.7rem;border:1px solid var(--line);border-radius:50%;background:var(--paper)}.menu-toggle span{display:block;height:2px;margin-block:4px;background:var(--brown)}@media(max-width:48rem){.header-inner{min-height:4.6rem}.menu-toggle{display:block}.main-nav{position:absolute;top:calc(100% - 1px);right:0;left:0;display:none;align-items:stretch;gap:.25rem;padding:.75rem 1rem 1.1rem;border-bottom:1px solid var(--line);background:var(--cream);box-shadow:var(--shadow-small)}.main-nav.is-open{display:flex;flex-direction:column}.main-nav>a:not(.button){padding:.65rem .5rem}.nav-cta{margin-top:.4rem}}
+</style>
+<script>
+const button=document.querySelector<HTMLButtonElement>('.menu-toggle');const nav=document.querySelector<HTMLElement>('#main-nav');
+function closeMenu(){button?.setAttribute('aria-expanded','false');button?.setAttribute('aria-label','Abrir menú');nav?.classList.remove('is-open')}
+button?.addEventListener('click',()=>{const open=button.getAttribute('aria-expanded')==='true';button.setAttribute('aria-expanded',String(!open));button.setAttribute('aria-label',open?'Abrir menú':'Cerrar menú');nav?.classList.toggle('is-open',!open)});
+nav?.querySelectorAll('a').forEach((link)=>link.addEventListener('click',closeMenu));document.addEventListener('keydown',(event)=>{if(event.key==='Escape')closeMenu()});
+</script>

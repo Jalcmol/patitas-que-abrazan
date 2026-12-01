@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="900" viewBox="0 0 900 900" role="img" aria-labelledby="title desc">
+  <title id="title">Gato de muestra estilo editorial</title>
+  <desc id="desc">Ilustración original de un gato atigrado sentado sobre un fondo crema.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#f5e1e1"/><stop offset="1" stop-color="#fff1dc"/></linearGradient>
+    <linearGradient id="fur" x1="0" x2=".8" y1="0" y2="1"><stop stop-color="#d7a47e"/><stop offset="1" stop-color="#b8795d"/></linearGradient>
+  </defs>
+  <rect width="900" height="900" fill="url(#bg)"/>
+  <circle cx="450" cy="450" r="330" fill="#fff8f0" opacity=".7"/>
+  <ellipse cx="463" cy="716" rx="210" ry="35" fill="#59443a" opacity=".12"/>
+  <path d="M276 424 254 174q-3-33 25-16l149 104q27-8 54 0l146-104q29-17 26 16l-22 250q48 68 47 153-2 179-221 179T237 577q0-85 39-153Z" fill="url(#fur)" stroke="#805944" stroke-width="14" stroke-linejoin="round"/>
+  <path d="m300 209 16 168 84-87Zm300 0-17 168-84-87Z" fill="#e8b4b8"/>
+  <path d="M380 382q70-49 140 0M350 470q100 80 200 0M380 574q70 40 140 0" fill="none" stroke="#8a5d43" stroke-width="22" stroke-linecap="round" opacity=".7"/>
+  <ellipse cx="373" cy="461" rx="24" ry="30" fill="#435b4c"/><ellipse cx="527" cy="461" rx="24" ry="30" fill="#435b4c"/>
+  <circle cx="380" cy="450" r="7" fill="#fff"/><circle cx="534" cy="450" r="7" fill="#fff"/>
+  <path d="m430 510 20-14 20 14q-20 23-40 0Z" fill="#9c573f"/>
+  <path d="M450 510q-3 31-31 31m31-31q3 31 31 31" fill="none" stroke="#805944" stroke-width="9" stroke-linecap="round"/>
+  <path d="M320 507 185 483m140 59-145 10m397-45 138-24m-140 59 145 10" fill="none" stroke="#805944" stroke-width="7" stroke-linecap="round" opacity=".8"/>
+  <path d="M323 670q-9 73 37 74h32m185-74q9 73-37 74h-32" fill="none" stroke="#805944" stroke-width="16" stroke-linecap="round"/>
+  <path d="M610 690q112-7 74-105-9-24-34-23" fill="none" stroke="#b8795d" stroke-width="36" stroke-linecap="round"/>
+</svg>
