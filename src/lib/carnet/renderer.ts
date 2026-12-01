@@ -89,18 +89,21 @@ function drawChristmas(ctx: CanvasRenderingContext2D, d: CarnetData, image: Canv
   roundRect(ctx, 52, 52, 976, h - 104, 34, p.paper);
   roundRect(ctx, 70, 70, 940, h - 140, 27, 'transparent', '#c95b4e', 3);
   drawGarland(ctx, animationFrame);
-  roundRect(ctx, 312, 153, 456, 58, 29, p.accent);
-  title(ctx, 'FELICES FIESTAS', 540, 182, 25, '#fffaf0', 850, 'center', 5);
+  title(ctx, 'POSTAL DE INVIERNO', 540, 158, 16, p.accent, 750, 'center', 5);
+  text(ctx, 'Felices fiestas', 540, 198, 40, p.ink, 650, 'center', 8, 'Georgia, serif');
+  ctx.save(); ctx.strokeStyle = '#c9a765'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(420, 226); ctx.lineTo(660, 226); ctx.stroke(); ctx.restore();
   const photoHeight = Math.min(440, h * .32);
-  const photoY = 224;
-  roundRect(ctx, 251, photoY - 12, 578, photoHeight + 24, 34, '#d4a36a');
-  photo(ctx, image, 269, photoY + 6, 542, photoHeight, 'round', d, p.tint);
+  const photoY = 244;
+  ctx.save(); ctx.shadowColor = '#173b3026'; ctx.shadowBlur = 28; ctx.shadowOffsetY = 12;
+  roundRect(ctx, 246, photoY - 12, 588, photoHeight + 24, 30, '#c9a765'); ctx.restore();
+  roundRect(ctx, 246, photoY - 12, 588, photoHeight + 24, 30, '#c9a765');
+  photo(ctx, image, 260, photoY + 2, 560, photoHeight, 'round', d, p.tint);
   drawSnow(ctx, h, animationFrame);
   drawReindeer(ctx, 886, photoY + photoHeight * .74, animationFrame);
   drawSnowdrift(ctx, h);
-  const nameY = photoY + photoHeight + 78;
-  drawName(ctx, d.name, 540, nameY, 66, p.ink, 780);
-  text(ctx, 'UN ABRAZO PELUDO PARA TI', 540, nameY + 62, 18, p.accent, 800, 'center', 4);
+  const nameY = photoY + photoHeight + 70;
+  drawName(ctx, d.name, 540, nameY, 62, p.ink, 700);
+  text(ctx, 'UN RECUERDO PARA TODA LA FAMILIA', 540, nameY + 56, 15, p.accent, 750, 'center', 4);
   const greeting = sanitizeText(d.greeting || 'Que estas fiestas estén llenas de cariño y buenos momentos.', 60);
   text(ctx, greeting, 540, nameY + 105, 22, p.ink, 550, 'center', 14);
   if (d.human) text(ctx, `Con cariño, ${sanitizeText(d.human, 28)}`, 540, nameY + 154, 20, p.accent, 700, 'center', 8);
@@ -109,10 +112,10 @@ function drawChristmas(ctx: CanvasRenderingContext2D, d: CarnetData, image: Canv
 }
 
 function drawGarland(ctx: CanvasRenderingContext2D, frame: number) {
-  ctx.save(); ctx.strokeStyle = '#527963'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(98, 105); ctx.quadraticCurveTo(540, 205, 982, 105); ctx.stroke();
+  ctx.save(); ctx.strokeStyle = '#527963'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(98, 99); ctx.quadraticCurveTo(540, 151, 982, 99); ctx.stroke();
   const bulbs = ['#e25f53', '#f4c769', '#83b790', '#ed9bb0', '#f4c769', '#e25f53', '#83b790'];
   bulbs.forEach((color, i) => {
-    const x = 132 + i * 136; const y = 116 + Math.sin((i / 6) * Math.PI) * 55;
+    const x = 132 + i * 136; const y = 102 + Math.sin((i / 6) * Math.PI) * 31;
     const glow = .65 + .35 * Math.sin((frame + i * 2) * Math.PI / 4) ** 2;
     ctx.globalAlpha = .18 * glow; ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, 22, 0, Math.PI * 2); ctx.fill();
     ctx.globalAlpha = glow; ctx.beginPath(); ctx.arc(x, y, 9, 0, Math.PI * 2); ctx.fill();

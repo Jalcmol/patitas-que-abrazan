@@ -16,11 +16,12 @@ Actualizado: 2026-12-01
 - Cuarto diseño navideño con luces animadas, nieve, reno ilustrado, saludo editable y nombre de quien envía.
 - Descarga y compartir como GIF animado para la postal navideña; los otros estilos siguen exportando PNG. El GIF se crea localmente y no requiere servicios ni dependencias de pago.
 - El editor anima la vista previa salvo que el dispositivo solicite movimiento reducido.
+- Selector independiente de acabado fotográfico: original, acuarela o cartoon. Son filtros gráficos aproximados de Canvas, sin inferencia de IA ni APIs externas.
 
 ## Verificación más reciente
 
-- `npm run check`: 23 archivos; 0 errores, 0 warnings, 0 hints.
-- `npm test`: 6 pruebas correctas.
+- `npm run check`: 24 archivos; 0 errores, 0 warnings, 0 hints.
+- `npm test`: 7 pruebas correctas, incluidas las transformaciones de píxeles de acuarela/cartoon.
 - `npm run build`: correcto; 10 rutas estáticas.
 - Se validó un GIF sintético de 400×500 y 24 fotogramas con `ffprobe` y decodificación completa con `ffmpeg` (872 841 bytes en esa muestra). Esto verifica el codificador, no equivale a probar compartir el GIF en un teléfono real.
 

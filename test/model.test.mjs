@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CARD_FORMATS, MAX_IMAGE_BYTES, cropRect, formatDimensions, makeFilename, sanitizeText, validatePhotoMeta } from '../src/lib/carnet/model.mjs';
 import { encodeGif } from '../src/lib/carnet/gif.mjs';
+import { stylizePhotoPixels } from '../src/lib/carnet/photo-filters.mjs';
 
 test('accepts supported browser image types and an extension fallback', () => {
   for (const type of ['image/jpeg', 'image/png', 'image/webp']) {
@@ -51,4 +52,20 @@ test('encodes a looping GIF with multiple frames and rejects malformed frames', 
   assert.equal(gif[gif.length - 1], 0x3b);
   assert.equal((new TextDecoder().decode(gif)).split('NETSCAPE2.0').length - 1, 1);
   assert.throws(() => encodeGif(width, height, [first, new Uint8Array(4)]), /mismo tamaño/);
+});
+
+test('applies local watercolor and cartoon photo treatments to pixels', () => {
+  const width = 3, height = 3, pixels = new Uint8ClampedArray(width * height * 4);
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    const offset = (y * width + x) * 4; const value = x === 0 ? 20 : 240;
+    pixels[offset] = value; pixels[offset + 1] = value; pixels[offset + 2] = value; pixels[offset + 3] = 255;
+  }
+  const original = stylizePhotoPixels(pixels, width, height, 'original');
+  const cartoon = stylizePhotoPixels(pixels, width, height, 'cartoon');
+  const watercolor = stylizePhotoPixels(pixels, width, height, 'acuarela');
+  assert.notEqual(original, pixels);
+  assert.ok(cartoon[(1 * width + 1) * 4] < 100, 'the edge is outlined');
+  assert.equal(watercolor.length, pixels.length);
+  assert.equal(watercolor[3], 255);
+  assert.throws(() => stylizePhotoPixels(pixels, width, height, 'other'), /no es válido/);
 });

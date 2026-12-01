@@ -1,6 +1,7 @@
 import { drawCarnet, type CarnetData } from './renderer';
 import { formatDimensions, makeFilename, validatePhotoMeta } from './model.mjs';
 import { encodeGif } from './gif.mjs';
+import { stylizePhotoPixels } from './photo-filters.mjs';
 
 const form = document.querySelector<HTMLFormElement>('#carnet-form')!;
 const canvas = document.querySelector<HTMLCanvasElement>('#carnet')!;
@@ -18,6 +19,9 @@ const customWrap = document.querySelector<HTMLElement>('#custom-wrap')!;
 const customInput = document.querySelector<HTMLInputElement>('#custom-personality')!;
 const holidayWrap = document.querySelector<HTMLElement>('#holiday-wrap')!;
 const caption = document.querySelector<HTMLElement>('.caption')!;
+const photoTreatment = document.querySelector<HTMLSelectElement>('#photo-treatment')!;
+const styledPhotoCache = new Map<string, HTMLCanvasElement>();
+let originalPhoto: CanvasImageSource | null = null;
 let photo: CanvasImageSource | null = null;
 let isSample = false;
 let frame = 0;
@@ -84,9 +88,34 @@ function drawPreviewFrame(time: number) {
   frame = requestAnimationFrame(drawPreviewFrame);
 }
 function replacePhoto(next: CanvasImageSource | null, sample = false) {
-  photo = next; isSample = sample; error.hidden = true; fileInput.value = '';
+  originalPhoto = next; photo = next; styledPhotoCache.clear(); isSample = sample; error.hidden = true; fileInput.value = '';
+  applyPhotoTreatment();
   status.textContent = sample ? 'Foto ficticia de muestra generada digitalmente; el carnet quedará identificado como muestra.' : next ? 'Fotografía cargada en este dispositivo.' : '';
   draw();
+}
+function makeStyledPhoto(style: string): CanvasImageSource | null {
+  if (!originalPhoto) return null;
+  if (style === 'original') return originalPhoto;
+  const cached = styledPhotoCache.get(style);
+  if (cached) return cached;
+  const sourceSize = originalPhoto as CanvasImageSource & { width?: number; height?: number; naturalWidth?: number; naturalHeight?: number };
+  const sourceWidth = sourceSize.naturalWidth || sourceSize.width || 0;
+  const sourceHeight = sourceSize.naturalHeight || sourceSize.height || 0;
+  if (!sourceWidth || !sourceHeight) throw new Error('No se pudo leer la fotografía.');
+  const ratio = Math.min(1, 900 / Math.max(sourceWidth, sourceHeight));
+  const width = Math.max(1, Math.round(sourceWidth * ratio)); const height = Math.max(1, Math.round(sourceHeight * ratio));
+  const output = document.createElement('canvas'); output.width = width; output.height = height;
+  const ctx = output.getContext('2d'); if (!ctx) throw new Error('No se pudo preparar el efecto.');
+  ctx.filter = style === 'acuarela' ? 'blur(1.15px) saturate(1.12)' : 'blur(.5px) saturate(1.25)';
+  ctx.drawImage(originalPhoto, 0, 0, width, height); ctx.filter = 'none';
+  const pixels = ctx.getImageData(0, 0, width, height);
+  pixels.data.set(stylizePhotoPixels(pixels.data, width, height, style)); ctx.putImageData(pixels, 0, 0);
+  styledPhotoCache.set(style, output);
+  return output;
+}
+function applyPhotoTreatment() {
+  try { photo = makeStyledPhoto(photoTreatment.value); }
+  catch { photo = originalPhoto; photoTreatment.value = 'original'; status.textContent = 'No se pudo aplicar el acabado; se conserva la foto original.'; }
 }
 function showError(message: string) { error.textContent = message; error.hidden = false; status.textContent = photo ? 'El diseño anterior no se ha cambiado.' : ''; }
 
@@ -123,6 +152,13 @@ fileInput.addEventListener('change', async () => {
 document.querySelector<HTMLButtonElement>('#sample-button')?.addEventListener('click', async () => {
   try { const image = new Image(); image.src = '/images/cat-photo.webp'; await image.decode(); replacePhoto(image, true); }
   catch { showError('No se pudo cargar la foto de muestra. Prueba a subir una fotografía.'); }
+});
+photoTreatment.addEventListener('change', () => {
+  if (!originalPhoto) { status.textContent = 'Sube una foto para probar el acabado.'; draw(); return; }
+  applyPhotoTreatment();
+  const treatment = photoTreatment.value;
+  status.textContent = treatment === 'original' ? 'Se muestra la fotografía original.' : `Acabado ${treatment === 'acuarela' ? 'acuarela' : 'cartoon'} aplicado en este dispositivo.`;
+  draw();
 });
 customSelect.addEventListener('change', () => { const show = customSelect.value === 'custom'; customWrap.hidden = !show; customInput.required = show; draw(); });
 form.addEventListener('input', draw);
@@ -177,6 +213,6 @@ shareButton.addEventListener('click', async () => {
 });
 document.querySelector<HTMLButtonElement>('#reset')?.addEventListener('click', () => {
   form.reset(); formatSelect.value = 'portrait'; zoom.value = '1'; zoomValue.textContent = '1×';
-  customWrap.hidden = true; customInput.required = false; holidayWrap.hidden = true; replacePhoto(null); status.textContent = 'El editor está listo para empezar de nuevo.';
+  photoTreatment.value = 'original'; styledPhotoCache.clear(); customWrap.hidden = true; customInput.required = false; holidayWrap.hidden = true; replacePhoto(null); status.textContent = 'El editor está listo para empezar de nuevo.';
 });
 draw();
