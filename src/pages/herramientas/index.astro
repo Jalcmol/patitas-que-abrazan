@@ -1,0 +1,9 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+---
+<SiteLayout title="Herramientas gratuitas para mascotas" description="Crea recuerdos personalizados con herramientas gratuitas, sencillas y pensadas para quienes quieren a sus mascotas." path="/herramientas/">
+<section class="container simple-page"><p class="eyebrow">Hecho para compartir</p><h1>Herramientas para celebrar a tu mascota.</h1><p class="lead">Pequeños detalles personalizados para quienes hacen de la casa un hogar.</p>
+<article class="tool-card surface"><img src="/images/cat-photo.webp" alt="Foto ficticia de una gata, generada digitalmente" width="240" height="240" loading="lazy"/><div><span class="pill">Gratis · disponible</span><h2>Carnet decorativo de mascota</h2><p>Elige una foto, añade sus detalles y descarga un recuerdo en PNG. Sin registro y con procesamiento local de la imagen.</p><a class="button" href="/herramientas/carnet-mascota/">Crear carnet gratis</a></div></article>
+<div class="notice future-tool"><strong>Próximamente, si la comunidad lo pide:</strong> nuevas ideas de recuerdos y herramientas. Todavía no están disponibles.</div></section>
+</SiteLayout>
+<style>.simple-page{padding-block:4rem 6rem}.simple-page h1{max-width:14ch}.lead{max-width:42rem;color:var(--brown-soft);font-size:1.15rem}.tool-card{display:grid;grid-template-columns:14rem 1fr;align-items:center;gap:2rem;margin-top:2rem;padding:1.5rem}.tool-card img{width:100%;border-radius:1rem}.tool-card h2{margin:.8rem 0;font-size:2rem}.tool-card p{max-width:43rem;color:var(--brown-soft)}.future-tool{margin-top:1.5rem}@media(max-width:40rem){.tool-card{grid-template-columns:1fr}.tool-card img{max-width:13rem}}</style>

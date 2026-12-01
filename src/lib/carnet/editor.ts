@@ -1,0 +1,137 @@
+import { drawCarnet, type CarnetData } from './renderer';
+import { formatDimensions, makeFilename, validatePhotoMeta } from './model.mjs';
+
+const form = document.querySelector<HTMLFormElement>('#carnet-form')!;
+const canvas = document.querySelector<HTMLCanvasElement>('#carnet')!;
+const context = canvas.getContext('2d');
+const fileInput = document.querySelector<HTMLInputElement>('#photo-input')!;
+const error = document.querySelector<HTMLElement>('#photo-error')!;
+const status = document.querySelector<HTMLElement>('#status')!;
+const formatSelect = document.querySelector<HTMLSelectElement>('#format')!;
+const zoom = document.querySelector<HTMLInputElement>('#zoom')!;
+const zoomValue = document.querySelector<HTMLElement>('#zoom-value')!;
+const downloadButton = document.querySelector<HTMLButtonElement>('#download')!;
+const shareButton = document.querySelector<HTMLButtonElement>('#share')!;
+const customSelect = document.querySelector<HTMLSelectElement>('#personality')!;
+const customWrap = document.querySelector<HTMLElement>('#custom-wrap')!;
+const customInput = document.querySelector<HTMLInputElement>('#custom-personality')!;
+let photo: CanvasImageSource | null = null;
+let isSample = false;
+let frame = 0;
+
+function value(name: string) {
+  return (form.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement | RadioNodeList | null)?.value ?? '';
+}
+function data(): CarnetData {
+  const picked = form.querySelector<HTMLInputElement>('input[name="style"]:checked')?.value ?? 'pastel';
+  const birthday = value('birthday');
+  const shownBirthday = /^\d{4}-\d{2}-\d{2}$/.test(birthday)
+    ? new Date(`${birthday}T12:00:00`).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' }) : birthday;
+  return {
+    name: value('name'), kind: value('kind'), age: value('age'), birthday: shownBirthday,
+    personality: value('personality') === 'custom' ? customInput.value : value('personality'),
+    food: value('food'), superpower: value('superpower'), human: value('human'),
+    style: picked as CarnetData['style'], zoom: Number(zoom.value), panX: Number(value('panX')),
+    panY: Number(value('panY')), isSample,
+  };
+}
+function updateButtons() {
+  const customReady = customSelect.value !== 'custom' || Boolean(customInput.value.trim());
+  const ready = Boolean(photo && value('name').trim() && customReady);
+  downloadButton.disabled = !ready;
+  shareButton.disabled = !ready;
+  if (photo && value('name').trim() && !customReady) status.textContent = 'Escribe la personalidad para continuar.';
+  else if (status.textContent === 'Escribe la personalidad para continuar.') status.textContent = '';
+}
+function draw() {
+  cancelAnimationFrame(frame);
+  frame = requestAnimationFrame(() => {
+    if (!context) return;
+    const size = formatDimensions(formatSelect.value);
+    const width = 540; const height = Math.round(width * size.height / size.width);
+    if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
+    const current = data();
+    canvas.setAttribute('aria-label', `Carnet decorativo para ${current.name || 'tu mascota'}, estilo ${current.style}${current.isSample ? ', con foto ficticia de muestra' : ''}`);
+    drawCarnet(context, current, photo, width, height);
+  });
+  updateButtons();
+}
+function replacePhoto(next: CanvasImageSource | null, sample = false) {
+  photo = next; isSample = sample; error.hidden = true; fileInput.value = '';
+  status.textContent = sample ? 'Foto ficticia de muestra generada digitalmente; el carnet quedará identificado como muestra.' : next ? 'Fotografía cargada en este dispositivo.' : '';
+  draw();
+}
+function showError(message: string) { error.textContent = message; error.hidden = false; status.textContent = photo ? 'El diseño anterior no se ha cambiado.' : ''; }
+
+async function loadLocalPhoto(file: File): Promise<HTMLImageElement | HTMLCanvasElement> {
+  const url = URL.createObjectURL(file);
+  try {
+    const image = new Image(); image.decoding = 'async'; image.src = url;
+    await image.decode();
+    const largestSide = Math.max(image.naturalWidth, image.naturalHeight);
+    if (!largestSide) throw new Error('Imagen vacía');
+    if (largestSide <= 2400) return image;
+    const ratio = 2400 / largestSide;
+    const reduced = document.createElement('canvas');
+    reduced.width = Math.max(1, Math.round(image.naturalWidth * ratio));
+    reduced.height = Math.max(1, Math.round(image.naturalHeight * ratio));
+    const ctx = reduced.getContext('2d');
+    if (!ctx) throw new Error('No se pudo reducir la imagen');
+    ctx.drawImage(image, 0, 0, reduced.width, reduced.height);
+    return reduced;
+  } finally { URL.revokeObjectURL(url); }
+}
+
+fileInput.addEventListener('change', async () => {
+  const file = fileInput.files?.[0]; if (!file) return;
+  const result = validatePhotoMeta({ type: file.type, name: file.name, size: file.size });
+  if (!result.ok) {
+    showError(result.reason === 'too-large' ? 'El archivo supera el límite de 15 MB. Elige una foto más pequeña.' : result.reason === 'empty' ? 'El archivo está vacío.' : 'Formato no compatible. Usa JPG, PNG o WebP; convierte las fotos HEIC antes de subirlas.');
+    fileInput.value = ''; return;
+  }
+  try { replacePhoto(await loadLocalPhoto(file)); }
+  catch { fileInput.value = ''; showError('No pudimos abrir esa imagen. Prueba otra foto JPG, PNG o WebP de menor tamaño.'); }
+});
+
+document.querySelector<HTMLButtonElement>('#sample-button')?.addEventListener('click', async () => {
+  try { const image = new Image(); image.src = '/images/cat-photo.webp'; await image.decode(); replacePhoto(image, true); }
+  catch { showError('No se pudo cargar la foto de muestra. Prueba a subir una fotografía.'); }
+});
+customSelect.addEventListener('change', () => { const show = customSelect.value === 'custom'; customWrap.hidden = !show; customInput.required = show; draw(); });
+form.addEventListener('input', draw); form.addEventListener('change', draw); formatSelect.addEventListener('change', draw);
+zoom.addEventListener('input', () => { zoomValue.textContent = `${Number(zoom.value).toFixed(1).replace(/\.0$/, '')}×`; draw(); });
+
+function exportPng(): Promise<Blob> {
+  return new Promise((resolve, reject) => {
+    const size = formatDimensions(formatSelect.value); const output = document.createElement('canvas');
+    output.width = size.width; output.height = size.height;
+    const ctx = output.getContext('2d'); if (!ctx) { reject(new Error('No se pudo preparar la imagen.')); return; }
+    drawCarnet(ctx, data(), photo, size.width, size.height);
+    output.toBlob((blob) => blob ? resolve(blob) : reject(new Error('El navegador no pudo generar el PNG.')), 'image/png');
+  });
+}
+async function download() {
+  const blob = await exportPng(); const url = URL.createObjectURL(blob); const link = document.createElement('a');
+  link.href = url; link.download = makeFilename(value('name')); link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  status.textContent = 'Se solicitó la descarga. Comprueba las descargas del navegador.';
+}
+downloadButton.addEventListener('click', () => { if (!value('name').trim()) { form.reportValidity(); return; } void download().catch(() => { status.textContent = 'No se pudo preparar el PNG. Prueba otra vez o usa otro navegador.'; }); });
+shareButton.addEventListener('click', async () => {
+  if (!value('name').trim()) { form.reportValidity(); return; }
+  try {
+    const blob = await exportPng(); const file = new File([blob], makeFilename(value('name')), { type: 'image/png' });
+    if (navigator.share && navigator.canShare?.({ files: [file] })) {
+      await navigator.share({ files: [file], title: `Carnet de ${value('name')}` });
+      status.textContent = 'Se abrió el menú para compartir. La publicación depende de la aplicación que elijas.';
+    } else await download();
+  } catch (reason) {
+    if (reason instanceof DOMException && reason.name === 'AbortError') status.textContent = 'Compartir se canceló. Puedes descargar el PNG y enviarlo manualmente.';
+    else status.textContent = 'No se pudo compartir desde este navegador. Descarga el PNG y compártelo manualmente.';
+  }
+});
+document.querySelector<HTMLButtonElement>('#reset')?.addEventListener('click', () => {
+  form.reset(); formatSelect.value = 'portrait'; zoom.value = '1'; zoomValue.textContent = '1×';
+  customWrap.hidden = true; customInput.required = false; replacePhoto(null); status.textContent = 'El editor está listo para empezar de nuevo.';
+});
+draw();
