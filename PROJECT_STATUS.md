@@ -15,7 +15,8 @@ Actualizado: 2026-12-01
 - La foto se procesa en el navegador; no se envía al servidor ni se conserva automáticamente.
 - Cuarto diseño navideño con luces animadas, nieve, reno ilustrado, saludo editable y nombre de quien envía.
 - Descarga y compartir como GIF animado para la postal navideña; los otros estilos siguen exportando PNG. El GIF se crea localmente y no requiere servicios ni dependencias de pago.
-- El editor anima la vista previa salvo que el dispositivo solicite movimiento reducido.
+- El editor anima la vista previa salvo que el dispositivo solicite movimiento reducido. La web añade microinteracciones y movimiento suave con respeto a esa misma preferencia.
+- Campanillas suaves opcionales, activadas manualmente. En navegadores compatibles se puede guardar un vídeo de 5 segundos con movimiento y sonido; el GIF no contiene audio.
 - Selector independiente de acabado fotográfico: original, acuarela o cartoon. Son filtros gráficos aproximados de Canvas, sin inferencia de IA ni APIs externas.
 
 ## Verificación más reciente
@@ -28,5 +29,5 @@ Actualizado: 2026-12-01
 ## Pendiente
 
 1. Revisar la PR #2 y su vista previa de Cloudflare si aparece en la conversación de GitHub.
-2. Comprobar la vista animada, la descarga GIF y el menú de compartir en un teléfono Android/iOS.
+2. Comprobar la vista animada, campanillas, exportación GIF/vídeo y menú de compartir en un teléfono Android/iOS.
 3. Fusionar y publicar en producción solo cuando la persona usuaria lo autorice.

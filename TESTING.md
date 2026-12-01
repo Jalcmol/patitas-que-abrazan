@@ -19,12 +19,14 @@ npm run build
 - GIF sintético de 400×500 y 24 fotogramas: `ffprobe` reconoce el formato y los 24 fotogramas; `ffmpeg` decodifica el archivo sin error. La muestra ocupó 872 841 bytes. Es una verificación del codificador LZW, no de la imagen Canvas del editor.
 - La muestra ilustrada y el renderizado Canvas se compilan. La animación de vista previa respeta `prefers-reduced-motion`.
 - Los filtros fotográficos trabajan sobre píxeles locales y pasan pruebas unitarias con muestras sintéticas. La calidad visual debe revisarse con fotos reales.
+- El código de campanillas y vídeo compila; no se pudo validar la captura de medios en un teléfono desde esta ejecución.
 
 ## Cobertura pendiente
 
 - Probar la salida GIF real del editor con una foto subida y revisar tamaño, color y legibilidad en un móvil. El tamaño final depende de la foto.
 - Revisar con fotos reales el efecto de acuarela y cartoon; son filtros gráficos ligeros, no transferencia de estilo basada en IA.
 - Probar compatibilidad de `navigator.share` con GIF en Safari iOS y Android. Si el navegador no puede compartir GIF, sigue disponible el botón de descarga.
+- Probar en móviles la generación del vídeo de 5 segundos con Web Audio/MediaRecorder, sus codecs y el volumen de las campanillas. El botón aparece solo si el navegador declara soporte.
 - Probar físicamente el movimiento reducido en un dispositivo real.
 - Revisar navegación con lector de pantalla y controles con teclado en navegador visible.
 - No se ejecutó Lighthouse; no se afirma puntuación.

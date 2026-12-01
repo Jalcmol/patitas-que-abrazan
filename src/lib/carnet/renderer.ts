@@ -83,18 +83,20 @@ function drawPlayful(ctx: CanvasRenderingContext2D, d: CarnetData, image: Canvas
 
 function drawChristmas(ctx: CanvasRenderingContext2D, d: CarnetData, image: CanvasImageSource | null, h: number, p: typeof palettes.navidad, animationFrame: number) {
   const background = ctx.createLinearGradient(0, 0, 1080, h);
-  background.addColorStop(0, '#153d32'); background.addColorStop(1, '#285744');
+  background.addColorStop(0, '#f4dfdf'); background.addColorStop(.52, '#fff8ef'); background.addColorStop(1, '#e5ece2');
   ctx.fillStyle = background; ctx.fillRect(0, 0, 1080, h);
-  roundRect(ctx, 38, 38, 1004, h - 76, 44, '#12342b');
-  roundRect(ctx, 52, 52, 976, h - 104, 34, p.paper);
-  roundRect(ctx, 70, 70, 940, h - 140, 27, 'transparent', '#c95b4e', 3);
+  ctx.fillStyle = '#ffffff55'; ctx.beginPath(); ctx.arc(104, 200, 190, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#d9e3d455'; ctx.beginPath(); ctx.arc(1000, h - 150, 260, 0, Math.PI * 2); ctx.fill();
+  roundRect(ctx, 38, 38, 1004, h - 76, 44, '#d5a39a');
+  roundRect(ctx, 48, 48, 984, h - 96, 38, p.paper);
+  roundRect(ctx, 66, 66, 948, h - 132, 28, 'transparent', '#d2b778', 2);
   drawGarland(ctx, animationFrame);
-  title(ctx, 'POSTAL DE INVIERNO', 540, 158, 16, p.accent, 750, 'center', 5);
+  title(ctx, 'UNA POSTAL LLENA DE CARIÑO', 540, 158, 16, p.accent, 750, 'center', 5);
   text(ctx, 'Felices fiestas', 540, 198, 40, p.ink, 650, 'center', 8, 'Georgia, serif');
-  ctx.save(); ctx.strokeStyle = '#c9a765'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(420, 226); ctx.lineTo(660, 226); ctx.stroke(); ctx.restore();
+  ctx.save(); ctx.strokeStyle = '#d2b778'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(420, 226); ctx.lineTo(660, 226); ctx.stroke(); ctx.restore();
   const photoHeight = Math.min(440, h * .32);
   const photoY = 244;
-  ctx.save(); ctx.shadowColor = '#173b3026'; ctx.shadowBlur = 28; ctx.shadowOffsetY = 12;
+  ctx.save(); ctx.shadowColor = '#59443a30'; ctx.shadowBlur = 28; ctx.shadowOffsetY = 12;
   roundRect(ctx, 246, photoY - 12, 588, photoHeight + 24, 30, '#c9a765'); ctx.restore();
   roundRect(ctx, 246, photoY - 12, 588, photoHeight + 24, 30, '#c9a765');
   photo(ctx, image, 260, photoY + 2, 560, photoHeight, 'round', d, p.tint);
@@ -112,13 +114,13 @@ function drawChristmas(ctx: CanvasRenderingContext2D, d: CarnetData, image: Canv
 }
 
 function drawGarland(ctx: CanvasRenderingContext2D, frame: number) {
-  ctx.save(); ctx.strokeStyle = '#527963'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(98, 99); ctx.quadraticCurveTo(540, 151, 982, 99); ctx.stroke();
-  const bulbs = ['#e25f53', '#f4c769', '#83b790', '#ed9bb0', '#f4c769', '#e25f53', '#83b790'];
+  ctx.save(); ctx.strokeStyle = '#728d78'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(98, 99); ctx.quadraticCurveTo(540, 151, 982, 99); ctx.stroke();
+  const bulbs = ['#c86d62', '#d9b866', '#7fa38a', '#d893a3', '#d9b866', '#c86d62', '#7fa38a'];
   bulbs.forEach((color, i) => {
     const x = 132 + i * 136; const y = 102 + Math.sin((i / 6) * Math.PI) * 31;
-    const glow = .65 + .35 * Math.sin((frame + i * 2) * Math.PI / 4) ** 2;
-    ctx.globalAlpha = .18 * glow; ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, 22, 0, Math.PI * 2); ctx.fill();
-    ctx.globalAlpha = glow; ctx.beginPath(); ctx.arc(x, y, 9, 0, Math.PI * 2); ctx.fill();
+    const glow = .48 + .32 * Math.sin((frame + i * 2) * Math.PI / 4) ** 2;
+    ctx.globalAlpha = .12 * glow; ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, 22, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = glow; ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2); ctx.fill();
   });
   ctx.restore();
 }
