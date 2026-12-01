@@ -4,7 +4,7 @@ Actualizado: 2026-12-01
 
 ## Fase
 
-Fase 0 inspeccionada; MVP implementado y preparado para revisión local. El checkout procede de `Jalcmol/patitas-que-abrazan`, rama `main`, commit inicial `fc3d1cb`. La rama estaba limpia antes de trabajar y solo incluía el README. Los cambios siguen sin commit ni push; no se ha hecho merge ni despliegue.
+Fase 0 inspeccionada; MVP implementado y preparado para revisión local. El checkout procede de `Jalcmol/patitas-que-abrazan`, rama `main`, commit inicial `fc3d1cb`. La rama estaba limpia antes de trabajar y solo incluía el README. Los cambios están guardados en el commit local `d2dc306` de la rama `codex/foto-muestras-realistas`. El push HTTPS fue rechazado por GitHub con HTTP 403 para `Jalcmol`; el conector GitHub tampoco lista repositorios accesibles. Sin merge ni despliegue.
 
 ## Implementado en esta sesión
 
@@ -32,7 +32,7 @@ Fase 0 inspeccionada; MVP implementado y preparado para revisión local. El chec
 
 ## Próximos pasos
 
-1. Revisa los cambios y capturas desde el checkout local de Codex.
+1. Habilita acceso de escritura del entorno a `Jalcmol/patitas-que-abrazan` para poder subir la rama local y abrir el PR; después revisa cambios y capturas.
 2. Prueba el editor desde un teléfono real con una foto propia.
 3. Completa datos legales, contacto y URL real antes de habilitar indexación.
 4. Autoriza por separado el despliegue cuando estés conforme; en esta sesión no se publicó.
